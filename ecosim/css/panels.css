@@ -1,0 +1,209 @@
+/* ============================================================
+   EcoSim — panels.css
+   Left action toolbar, grid overlay, placement UI
+   ============================================================ */
+
+/* ── Action Toolbar ── */
+#action-toolbar {
+  position: fixed;
+  top: 68px;
+  left: 0;
+  bottom: 48px;
+  width: 268px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 14px;
+  background: linear-gradient(90deg, rgba(10,8,5,0.97) 0%, rgba(10,8,5,0.7) 100%);
+  border-right: 1px solid var(--panel-border);
+  backdrop-filter: blur(16px);
+  overflow-y: auto;
+}
+
+.toolbar-title {
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.65;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--panel-border);
+  margin-bottom: 4px;
+}
+
+/* ── Action Cards ── */
+.action-card {
+  padding: 13px 14px;
+  background: rgba(28, 24, 16, 0.7);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.25s, transform 0.15s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.action-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 0% 50%, rgba(200,148,58,0.08) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.action-card:hover {
+  background: rgba(40, 34, 22, 0.9);
+  border-color: rgba(200, 148, 58, 0.45);
+  transform: translateX(3px);
+  box-shadow: -3px 0 16px rgba(200, 148, 58, 0.1);
+}
+
+.action-card:hover::before { opacity: 1; }
+
+.action-card.selected {
+  background: rgba(58, 110, 56, 0.2);
+  border-color: rgba(74, 142, 72, 0.7);
+  box-shadow: 0 0 20px rgba(58, 110, 56, 0.25), inset 0 0 20px rgba(58, 110, 56, 0.05);
+}
+
+.action-card.selected::after {
+  content: '●';
+  position: absolute;
+  top: 8px; right: 10px;
+  font-size: 0.5rem;
+  color: var(--leaf-light);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.action-card.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ac-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.ac-icon { font-size: 1.4rem; flex-shrink: 0; }
+
+.ac-info { flex: 1; }
+
+.ac-name {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--parch);
+  margin-bottom: 2px;
+}
+
+.ac-cost {
+  font-size: 0.62rem;
+  color: var(--gold);
+  opacity: 0.8;
+}
+
+.ac-desc {
+  font-size: 0.62rem;
+  color: rgba(232, 216, 184, 0.45);
+  line-height: 1.55;
+  margin-bottom: 9px;
+}
+
+.ac-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.fx {
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.fx-water { background: rgba(42, 106, 154, 0.25); color: var(--water-light); border: 1px solid rgba(42,106,154,0.4); }
+.fx-green { background: rgba(58, 110, 56, 0.25); color: var(--leaf-light);  border: 1px solid rgba(58,110,56,0.4); }
+.fx-cool  { background: rgba(90, 154, 202, 0.18); color: #8ac8e8; border: 1px solid rgba(90,154,202,0.35); }
+.fx-bio   { background: rgba(180, 120, 50, 0.20); color: var(--gold-light); border: 1px solid rgba(180,120,50,0.4); }
+
+.toolbar-hint {
+  margin-top: auto;
+  padding: 10px 0 4px;
+  font-size: 0.6rem;
+  color: rgba(200, 168, 120, 0.3);
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+/* ── Grid Overlay ── */
+#grid-overlay {
+  position: fixed;
+  top: 68px;
+  left: 268px;
+  right: 0;
+  bottom: 48px;
+  z-index: 20;
+  pointer-events: none;
+  display: grid;
+}
+
+.grid-cell {
+  pointer-events: all;
+  cursor: crosshair;
+  border: 1px solid rgba(200, 168, 120, 0.0);
+  transition: background 0.15s, border-color 0.15s;
+  position: relative;
+}
+
+.grid-cell:hover {
+  background: rgba(200, 148, 58, 0.08);
+  border-color: rgba(200, 148, 58, 0.3);
+}
+
+.grid-cell.occupied {
+  pointer-events: none;
+  cursor: default;
+}
+
+.grid-cell.occupied::after {
+  content: attr(data-action-icon);
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.2rem;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+  animation: cell-placed 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+@keyframes cell-placed {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  to   { transform: translate(-50%, -50%) scale(1);   opacity: 1; }
+}
+
+.grid-cell.can-place:hover {
+  background: rgba(58, 110, 56, 0.15);
+  border-color: rgba(74, 142, 72, 0.5);
+}
+
+.grid-cell.can-place:hover::before {
+  content: attr(data-preview-icon);
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.2rem;
+  opacity: 0.5;
+  pointer-events: none;
+}

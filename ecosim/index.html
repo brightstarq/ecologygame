@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoSim — Desert Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/hud.css" />
+  <link rel="stylesheet" href="css/panels.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       INTRO SCREEN
+  ════════════════════════════════════════════════════════ -->
+  <div id="intro-screen">
+    <div class="intro-bg"></div>
+    <div class="intro-content">
+      <div class="intro-eyebrow">Level 01 · Semi-Arid Biome · Sahel Region</div>
+      <h1 class="intro-title">Desert<br/><em>Bloom</em></h1>
+      <p class="intro-sub">
+        A degraded land awaits your stewardship.<br/>
+        Restore life before the desert claims everything.
+      </p>
+      <div class="intro-meta">
+        <div class="meta-item"><span class="meta-label">Turns</span><span class="meta-val">20</span></div>
+        <div class="meta-divider"></div>
+        <div class="meta-item"><span class="meta-label">Budget</span><span class="meta-val">1,200 ¢</span></div>
+        <div class="meta-divider"></div>
+        <div class="meta-item"><span class="meta-label">Target Health</span><span class="meta-val">65%</span></div>
+      </div>
+      <button id="btn-start" class="btn-start">Begin Restoration</button>
+    </div>
+    <div class="intro-particles" id="intro-particles"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       GAME SCREEN
+  ════════════════════════════════════════════════════════ -->
+  <div id="game-screen" class="hidden">
+
+    <!-- THREE.JS CANVAS -->
+    <canvas id="eco-canvas"></canvas>
+
+    <!-- ── TOP HUD ── -->
+    <header id="top-hud">
+      <div class="hud-left">
+        <div class="level-tag">Level 01</div>
+        <div class="level-name">Desert Bloom</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="stat-pill" id="pill-health">
+          <span class="pill-icon">🌍</span>
+          <div class="pill-body">
+            <span class="pill-label">Ecosystem</span>
+            <span class="pill-val" id="stat-health">4%</span>
+          </div>
+          <div class="pill-bar"><div class="pill-bar-fill" id="bar-health"></div></div>
+        </div>
+        <div class="stat-pill" id="pill-hydration">
+          <span class="pill-icon">💧</span>
+          <div class="pill-body">
+            <span class="pill-label">Hydration</span>
+            <span class="pill-val" id="stat-hydration">5%</span>
+          </div>
+          <div class="pill-bar"><div class="pill-bar-fill" id="bar-hydration"></div></div>
+        </div>
+        <div class="stat-pill" id="pill-vegetation">
+          <span class="pill-icon">🌿</span>
+          <div class="pill-body">
+            <span class="pill-label">Vegetation</span>
+            <span class="pill-val" id="stat-vegetation">3%</span>
+          </div>
+          <div class="pill-bar"><div class="pill-bar-fill" id="bar-vegetation"></div></div>
+        </div>
+        <div class="stat-pill" id="pill-biodiversity">
+          <span class="pill-icon">🦎</span>
+          <div class="pill-body">
+            <span class="pill-label">Biodiversity</span>
+            <span class="pill-val" id="stat-biodiversity">2%</span>
+          </div>
+          <div class="pill-bar"><div class="pill-bar-fill" id="bar-biodiversity"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="resource-block">
+          <div class="resource-item">
+            <span class="res-icon">⏳</span>
+            <div>
+              <div class="res-label">Turn</div>
+              <div class="res-val" id="stat-turn">1 / 20</div>
+            </div>
+          </div>
+          <div class="resource-item">
+            <span class="res-icon">💰</span>
+            <div>
+              <div class="res-label">Budget</div>
+              <div class="res-val" id="stat-budget">1,200 ¢</div>
+            </div>
+          </div>
+        </div>
+        <button id="btn-end-turn" class="btn-end-turn">End Turn</button>
+      </div>
+    </header>
+
+    <!-- ── LEFT PANEL: ACTION TOOLBAR ── -->
+    <aside id="action-toolbar">
+      <div class="toolbar-title">Interventions</div>
+
+      <div class="action-card" data-action="agroforestry" data-cost="200">
+        <div class="ac-header">
+          <span class="ac-icon">🌳</span>
+          <div class="ac-info">
+            <div class="ac-name">Agroforestry</div>
+            <div class="ac-cost">200 ¢</div>
+          </div>
+        </div>
+        <div class="ac-desc">Plant drought-resistant trees. Stabilises soil and reduces heat.</div>
+        <div class="ac-effects">
+          <span class="fx fx-water">+Hydration</span>
+          <span class="fx fx-green">+Vegetation</span>
+          <span class="fx fx-cool">−Heat</span>
+        </div>
+      </div>
+
+      <div class="action-card" data-action="water_retention" data-cost="250">
+        <div class="ac-header">
+          <span class="ac-icon">💧</span>
+          <div class="ac-info">
+            <div class="ac-name">Water Retention</div>
+            <div class="ac-cost">250 ¢</div>
+          </div>
+        </div>
+        <div class="ac-desc">Build terraces and check dams. Dramatically improves moisture.</div>
+        <div class="ac-effects">
+          <span class="fx fx-water">++Hydration</span>
+          <span class="fx fx-cool">−Heat</span>
+        </div>
+      </div>
+
+      <div class="action-card" data-action="native_species" data-cost="180">
+        <div class="ac-header">
+          <span class="ac-icon">🦎</span>
+          <div class="ac-info">
+            <div class="ac-name">Native Species</div>
+            <div class="ac-cost">180 ¢</div>
+          </div>
+        </div>
+        <div class="ac-desc">Reintroduce endemic flora and fauna to restore the food web.</div>
+        <div class="ac-effects">
+          <span class="fx fx-bio">++Biodiversity</span>
+          <span class="fx fx-green">+Vegetation</span>
+        </div>
+      </div>
+
+      <div class="action-card" data-action="soil_restoration" data-cost="150">
+        <div class="ac-header">
+          <span class="ac-icon">🪨</span>
+          <div class="ac-info">
+            <div class="ac-name">Soil Restoration</div>
+            <div class="ac-cost">150 ¢</div>
+          </div>
+        </div>
+        <div class="ac-desc">Apply biochar and compost to regenerate degraded soil structure.</div>
+        <div class="ac-effects">
+          <span class="fx fx-water">+Hydration</span>
+          <span class="fx fx-bio">+Biodiversity</span>
+        </div>
+      </div>
+
+      <div class="action-card" data-action="solar_pumps" data-cost="300">
+        <div class="ac-header">
+          <span class="ac-icon">☀️</span>
+          <div class="ac-info">
+            <div class="ac-name">Solar Pumps</div>
+            <div class="ac-cost">300 ¢</div>
+          </div>
+        </div>
+        <div class="ac-desc">Install solar-powered irrigation. High upfront, sustainable water supply.</div>
+        <div class="ac-effects">
+          <span class="fx fx-water">+++Hydration</span>
+          <span class="fx fx-green">+Vegetation</span>
+        </div>
+      </div>
+
+      <div class="toolbar-hint">
+        <span>Click a card, then place on grid</span>
+      </div>
+    </aside>
+
+    <!-- ── GRID OVERLAY (on top of canvas) ── -->
+    <div id="grid-overlay"></div>
+
+    <!-- ── EVENT TOAST ── -->
+    <div id="event-toast" class="event-toast hidden">
+      <div class="toast-icon" id="toast-icon">⚠️</div>
+      <div class="toast-body">
+        <div class="toast-title" id="toast-title">Event</div>
+        <div class="toast-msg" id="toast-msg">Something happened.</div>
+      </div>
+      <button class="toast-close" id="toast-close">✕</button>
+    </div>
+
+    <!-- ── NARRATIVE BAR ── -->
+    <div id="narrative-bar">
+      <div class="narr-pulse"></div>
+      <div id="narrative-text">Select an intervention and place it on the grid to begin restoration.</div>
+      <div class="narr-turn" id="narr-turn-display">Turn 1</div>
+    </div>
+
+    <!-- ── WIN / LOSE MODAL ── -->
+    <div id="result-modal" class="result-modal hidden">
+      <div class="result-inner">
+        <div class="result-icon" id="result-icon">🌍</div>
+        <div class="result-label" id="result-label">Victory</div>
+        <h2 class="result-title" id="result-title">Desert Reclaimed</h2>
+        <p class="result-body" id="result-body">You restored the biome to health.</p>
+        <div class="result-stats" id="result-stats"></div>
+        <button class="btn-restart" id="btn-restart">Play Again</button>
+      </div>
+    </div>
+
+  </div><!-- /game-screen -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

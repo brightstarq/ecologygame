@@ -1,0 +1,90 @@
+/* ============================================================
+   EcoSim — animations.css
+   Global keyframes, transitions, particle effects
+   ============================================================ */
+
+/* ── Intro floating particles ── */
+.dust-particle {
+  position: absolute;
+  width: 2px; height: 2px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  animation: float-up linear infinite;
+}
+
+@keyframes float-up {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.3; }
+  100% { transform: translateY(-80vh) translateX(var(--drift)); opacity: 0; }
+}
+
+/* ── Stat change flash ── */
+@keyframes flash-good {
+  0%, 100% { color: var(--parch); }
+  50%       { color: var(--leaf-light); text-shadow: 0 0 12px rgba(106, 184, 104, 0.8); }
+}
+
+@keyframes flash-bad {
+  0%, 100% { color: var(--parch); }
+  50%       { color: #e06848; text-shadow: 0 0 12px rgba(200, 80, 32, 0.8); }
+}
+
+.flash-good { animation: flash-good 0.7s ease; }
+.flash-bad  { animation: flash-bad  0.7s ease; }
+
+/* ── Budget depleting warning ── */
+@keyframes budget-warn {
+  0%, 100% { color: var(--parch); }
+  50%       { color: var(--warn); }
+}
+
+.budget-low { animation: budget-warn 1.2s ease infinite; }
+
+/* ── Turn end ripple ── */
+@keyframes turn-ripple {
+  0%   { box-shadow: 0 0 0 0 rgba(58, 110, 56, 0.4); }
+  100% { box-shadow: 0 0 0 20px rgba(58, 110, 56, 0); }
+}
+
+.turn-ripple { animation: turn-ripple 0.6s ease-out; }
+
+/* ── Screen transition ── */
+#game-screen {
+  animation: none;
+}
+
+#game-screen.entering {
+  animation: screen-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes screen-enter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Degradation pulse on map ── */
+@keyframes degrade-pulse {
+  0%, 100% { background: rgba(200, 56, 32, 0); }
+  50%       { background: rgba(200, 56, 32, 0.12); }
+}
+
+.degrading { animation: degrade-pulse 1s ease 3; }
+
+/* ── Page load stagger ── */
+.hud-left    { animation: fade-slide 0.5s 0.1s both; }
+.hud-center  { animation: fade-slide 0.5s 0.2s both; }
+.hud-right   { animation: fade-slide 0.5s 0.3s both; }
+#action-toolbar { animation: slide-right 0.5s 0.15s both; }
+#narrative-bar  { animation: fade-slide 0.5s 0.4s both; }
+
+@keyframes fade-slide {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-right {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
